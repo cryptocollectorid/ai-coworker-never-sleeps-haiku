@@ -20,9 +20,12 @@ const LINE =
   "My AI coworker never sleeps, so I'm awake supervising it in case it emails the CEO a haiku about synergy.";
 
 // Fail loudly rather than hand in an invalid entry if the line is
-// ever edited past the gate's limits.
-if (LINE.length < 1 || LINE.length > 120) {
-  console.error(`main.ts: line is ${LINE.length} characters, gate allows 1-120`);
+// ever edited past the gate's limits. Count code points, not UTF-16
+// units, so an emoji or accented character can never slip the gate
+// by counting as two (or hide an over-long line behind surrogates).
+const charCount = [...LINE].length;
+if (charCount < 1 || charCount > 120) {
+  console.error(`main.ts: line is ${charCount} characters, gate allows 1-120`);
   process.exit(1);
 }
 if (LINE.trim().length === 0 || /[\r\n]/.test(LINE)) {
@@ -33,4 +36,4 @@ if (LINE.trim().length === 0 || /[\r\n]/.test(LINE)) {
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), LINE, "utf8");
-console.log(`wrote ${LINE.length} characters to ${join(outputDir, "entry.txt")}`);
+console.log(`wrote ${charCount} characters to ${join(outputDir, "entry.txt")}`);
